@@ -1,0 +1,29 @@
+[Unit]
+Description=Netifi Cloud Agent
+Documentation=https://cloud.netifi.in/docs/agent
+After=network.target mysqld.service postgresql-15.service postgresql-16.service
+Wants=network.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+
+# Secrets and DSNs are stored in the env file — never in this unit file.
+EnvironmentFile=/etc/netificloud/agent.env
+
+ExecStart=/usr/local/bin/netifi-agent
+Restart=always
+RestartSec=5
+
+# Tight resource limits — agent is a lightweight HTTP dispatcher.
+LimitNOFILE=65536
+LimitNPROC=512
+
+# Logging via journald (view with: journalctl -u netifi-agent -f)
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=netifi-agent
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,26 @@
+[Unit]
+Description=Netifi Cloud Core (Control Plane)
+Documentation=https://cloud.netifi.in/docs/core
+After=network.target postgresql.service redis.service
+Wants=network.target
+
+[Service]
+Type=simple
+User=netifi
+Group=netifi
+
+# Secrets and connection strings are stored in the env file.
+EnvironmentFile=/etc/netificloud/core.env
+
+ExecStart=/usr/local/bin/netifi-core
+Restart=always
+RestartSec=5
+
+LimitNOFILE=65536
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=netifi-core
+
+[Install]
+WantedBy=multi-user.target
